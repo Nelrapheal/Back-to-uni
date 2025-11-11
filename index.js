@@ -57,22 +57,34 @@ function render() {
 
     for (let i = 0; i < save.length; i++) {
         let li = document.createElement("li");
+        let span = document.createElement("span"); // text container
         let but = document.createElement("button");
         but.textContent = 'Clear';
 
+        // Set span text
+        span.textContent = save[i];
+
+        // Apply completed styles
         if (completed[i]) {
-            li.style.textDecoration = "line-through";
+            span.style.textDecoration = "line-through";
+            span.style.color = "grey";
             but.disabled = true;
-            li.style.color = "grey";
-            but.style.backgroundColor = "#ff998e"
+            but.style.backgroundColor = "#ff998e";
+        } else {
+            span.style.textDecoration = "none";
+            span.style.color = "#000";
+            but.disabled = false;
+            but.style.backgroundColor = "#e74c3c";
         }
 
-        li.addEventListener('click', function() {
-            completed[i] = !completed[i]; // toggle
+        // Click span to toggle completed
+        span.addEventListener('click', function() {
+            completed[i] = !completed[i];
             localStorage.setItem("completed", JSON.stringify(completed));
             render();
         });
 
+        // Click button to remove
         but.addEventListener('click', function() {
             save.splice(i, 1);
             completed.splice(i, 1);
@@ -81,7 +93,7 @@ function render() {
             render();
         });
 
-        li.textContent = save[i];
+        li.appendChild(span);
         li.appendChild(but);
         list.appendChild(li);
     }
@@ -89,11 +101,12 @@ function render() {
 
 render();
 
+// Add new item
 btn.addEventListener('click', () => {
     let val = input.value.trim();
     if (val) {
         save.push(val);
-        completed.push(false); // new items are not completed
+        completed.push(false);
         localStorage.setItem("check", JSON.stringify(save));
         localStorage.setItem("completed", JSON.stringify(completed));
         render();
@@ -101,14 +114,14 @@ btn.addEventListener('click', () => {
     }
 });
 
+// Reset button
 pre.addEventListener('click', () => {
-    // Ask user for confirmation
     const confirmed = confirm("Are you sure you want to reset all items to default?");
     if (confirmed) {
-        save = [...defaultItems]; // reset items
-        completed = save.map(() => false); // reset all completed states
+        save = [...defaultItems];
+        completed = save.map(() => false);
         localStorage.setItem("check", JSON.stringify(save));
         localStorage.setItem("completed", JSON.stringify(completed));
-        render(); // refresh the list
+        render();
     }
 });
